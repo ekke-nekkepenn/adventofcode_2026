@@ -1,39 +1,87 @@
 
 class Program {
-    static void Main() {
-
-        string[] lines = File.ReadAllLines("input", System.Text.Encoding.UTF8)[..^1];
+    static void PartOne(string[] input) {
         var d = new Dictionary<string, int>{};
 
-        foreach (var l in lines) {
+        foreach (var l in input) {
             if ( !d.ContainsKey(l) ) { d.Add(l, 0); }
             d[l] += 1;
         }
 
         d.Add("0", 0); // add a compare value
 
-        // create sorted array that holds keys with the most occurences
+        // create array that holds keys with the most common
         const int cap = 3;
-        string[]? most_occurences = new string[cap];
+        string[]? most_common = new string[cap];
 
         // fill array with "0"s to compare to
-        for (int i = 0; i < most_occurences.Length; i++) {
-            most_occurences[i] = "0";
+        for (int i = 0; i < most_common.Length; i++) {
+            most_common[i] = "0";
         }
 
         foreach (var kv in d) {
             //Console.WriteLine($"{kv.Key} : {kv.Value}");
-            idk_what_to_name_it(most_occurences, kv.Key, d);
+            AddItem(most_common, kv.Key, d, GreaterThan);
         }
 
-    static void idk_what_to_name_it(string[] a, string k, Dictionary<string, int> d) {
-        // goes through array a and compares each a[i]'s value to k's value
-        // replaces it if bigger and moves replaced and value and all following values
+        int product = 1;
+        for (int i = 0; i < most_common.Length; i++) {
+            //Console.WriteLine($"{i}: {most_common[i]}");
+            product = product * int.Parse(most_common[i]);
+        }
+        Console.WriteLine(product);
+    } // End PartOne
+
+    static void PartTwo(string[] input) {
+        var d = new Dictionary<string, int>{};
+
+        foreach (var l in input) {
+            if ( !d.ContainsKey(l) ) { d.Add(l, 0); }
+            d[l] += 1;
+        }
+
+        d.Add("0", int.MaxValue); // add a compare value
+
+        // create array that holds keys for least common keys
+        const int cap = 3;
+        string[]? least_common = new string[cap];
+
+        // fill array with "0"s to compare to
+        for (int i = 0; i < least_common.Length; i++) {
+            least_common[i] = "0";
+        }
+
+        foreach (var kv in d) {
+            //Console.WriteLine($"{kv.Key} : {kv.Value}");
+            AddItem(least_common, kv.Key, d, LessThan);
+        }
+
+        int product = 1;
+        for (int i = 0; i < least_common.Length; i++) {
+            //Console.WriteLine($"{i}: {least_common[i]}");
+            product = product * int.Parse(least_common[i]);
+        }
+        Console.WriteLine(product);
+    } // End PartTwo
+
+    static bool GreaterThan(int a, int b) {
+        return a > b;
+    }
+
+    static bool LessThan(int a, int b) {
+        return a < b;
+    }
+
+    static void AddItem(string[] a, string k, 
+            Dictionary<string, int> d, Func<int, int, bool> predicate) {
+        // goes through array a and compares value of element at i to k's value in d
+        // replaces it if bigger and moves replaced and all subsequent values
         // to next index
 
         for (int i = 0; i < a.Length; i++) {
             string k2 = a[i];
-            if ( d[k] > d[k2] ) {
+            if ( predicate(d[k], d[k2]) ) {
+            //if ( d[k] > d[k2] ) {
 
                 string prev = a[i];
                 string tmp;
@@ -54,19 +102,22 @@ class Program {
                 return;
             }
         }
-        
+    } // End  AddCommon
 
+    static void Main(string[] args) {
 
-    }
-
-    int product = 1;
-    for (int i = 0; i < most_occurences.Length; i++) {
-        //Console.WriteLine($"{i}: {most_occurences[i]}");
-        product = product * int.Parse(most_occurences[i]);
-    }
-    Console.WriteLine(product);
-
-    
+        string[] lines = File.ReadAllLines("input", System.Text.Encoding.UTF8)[..^1];
+        if (args.Length > 0) {
+            if (args[0] == "1") {
+                PartOne(lines);
+            }
+            else if (args[0] == "2") {
+                PartTwo(lines);
+            }
+        }
+        else {
+            Console.WriteLine("Usage: dotnet run <name>.cs 1|2");
+        }
     } // End static void Main
 } // End Class Program
 
