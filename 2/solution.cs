@@ -1,8 +1,4 @@
 
-using System.Dynamic;
-using System.Globalization;
-using System.Reflection.Metadata;
-
 class Programm
 {
     static void PartOne(string input)
@@ -27,7 +23,7 @@ class Programm
     public class WayPoints
     {
         int distance, pos;
-        string wp;
+        readonly string wp;
 
         public WayPoints(string wp)
         {
